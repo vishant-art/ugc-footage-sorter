@@ -11,7 +11,7 @@ A creator shoot comes back as hundreds of clips with camera names like `C0754.MP
 
 - A shoot with several scripts, one or more creators, and a few hundred clips.
 - Footage sitting in a review tool (Frame.io, Drive, Dropbox) or on a local drive, unsorted.
-- Before handing a shoot to an editor, or before you start editing it yourself (see `talking-head-ad-edit`).
+- Before handing a shoot to an editor, or before you start editing it yourself (see [`talking-head-ad-edit`](https://github.com/vishant-art/talking-head-ad-edit)).
 
 ## Inputs you need
 

@@ -82,7 +82,7 @@ def main():
     ap.add_argument("--scripts", required=True, help="scripts file with '## <folder name>' headings")
     ap.add_argument("--tx", required=True, help="folder of <clip>.txt transcripts")
     ap.add_argument("--out", default="plan.csv", help="CSV plan to write (default plan.csv)")
-    ap.add_argument("--min-words", type=int, default=6, help="words needed to count a clip as A-roll (default 6)")
+    ap.add_argument("--min-words", type=int, default=6, help="spoken words needed to count a clip as A-roll (default 6)")
     ap.add_argument("--margin", type=float, default=0.05, help="best score must beat runner-up by this much, else _unsure (default 0.05)")
     ap.add_argument("--apply", action="store_true", help="copy clips into folders from the plan")
     ap.add_argument("--move", action="store_true", help="with --apply, move instead of copy")
@@ -104,20 +104,22 @@ def main():
             continue
         clip = fn[:-4]
         with open(os.path.join(a.tx, fn), encoding="utf-8") as f:
-            ws = words(f.read())
+            text = f.read()
+        ws = words(text)
+        spoken = len(re.findall(r"[a-z0-9']+", text.lower()))  # all words, stop words included
         g = grams(ws)
         ranked = sorted(((score(g, s), n) for n, s in scripts.items()), reverse=True)
         best_s, best = ranked[0]
         ru_s, ru = ranked[1] if len(ranked) > 1 else (0.0, "")
-        if len(ws) < a.min_words:
+        if spoken < a.min_words:
             role, folder, note = "check by eye", "", "little or no speech: product shot or B-roll"
-        elif best_s - ru_s < a.margin:
-            role, folder, note = "A-roll", "_unsure", f"close between '{best}' and '{ru}'"
         elif best_s < 0.15:
             role, folder, note = "A-roll", "_unsure", "speech does not match any script well"
+        elif best_s - ru_s < a.margin:
+            role, folder, note = "A-roll", "_unsure", f"close between '{best}' and '{ru}'"
         else:
             role, folder, note = "A-roll", best, ""
-        rows.append([clip, folder, "A-roll" if role == "A-roll" else "", role, f"{best_s:.2f}", ru, f"{ru_s:.2f}", len(ws), note])
+        rows.append([clip, folder, "A-roll" if role == "A-roll" else "", role, f"{best_s:.2f}", ru, f"{ru_s:.2f}", spoken, note])
 
     with open(a.out, "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
